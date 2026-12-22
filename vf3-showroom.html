@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANCAR · Showroom Mô Phỏng VinFast VF 3 (Đổi Màu, 30 Ca-lăng &amp; 20 Đèn Hậu)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #090d16;
+  --panel: #111827;
+  --panel-2: #172033;
+  --border: rgba(255,255,255,0.11);
+  --accent: #f97316;
+  --accent-hover: #ea580c;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --ok: #10b981;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  overflow-x: clip;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+
+.wrap {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Step 1: Top Color Customizer Bar */
+.color-bar {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.color-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.color-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step-badge {
+  background: rgba(249,115,22,0.18);
+  color: #fb923c;
+  border: 1px solid rgba(249,115,22,0.35);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+.color-title {
+  font-size: 14px;
+  font-weight: 800;
+}
+.color-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+}
+.color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.5);
+  display: inline-block;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sw {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.22);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  position: relative;
+}
+.sw:hover { transform: scale(1.1); }
+.sw.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--accent);
+  transform: scale(1.08);
+}
+.sw.rainbow {
+  width: 38px;
+  height: 38px;
+  background: conic-gradient(from 0deg, #ff2a54, #ff9900, #ffe600, #22c55e, #06b6d4, #3b82f6, #a855f7, #ff2a54);
+  border: 3px solid #334155;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.3);
+}
+.sw.rainbow.open {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.custom-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  transition: background 0.15s;
+}
+.custom-btn:hover { background: rgba(255,255,255,0.15); }
+
+/* Expandable Custom Color Picker Panel */
+.custom-picker-panel {
+  display: none;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.custom-picker-panel.is-open { display: grid; }
+@media (max-width: 680px) {
+  .custom-picker-panel { grid-template-columns: 1fr; }
+}
+#svBox {
+  position: relative;
+  height: 132px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+#svKnob {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 1.5px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.picker-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hue-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#nativeColor {
+  width: 40px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  padding: 2px;
+  cursor: pointer;
+}
+#hueSlider {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+  outline: none;
+}
+.hex-rgb-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 8px;
+}
+.code-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.code-field input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  color: #fff;
+  width: 100%;
+}
+
+/* Studio Section Cards (Grille + Rear Taillight) */
+.studio-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.studio-card-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255,255,255,0.02);
+}
+.studio-card-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 430px;
+}
+@media (max-width: 900px) {
+  .studio-grid { grid-template-columns: 1fr; }
+}
+
+/* Car Stage (Left) */
+.stage-col {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-right: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 45%, #1b2436 0%, #090d16 80%);
+}
+@media (max-width: 900px) {
+  .stage-col { border-right: 0; border-bottom: 1px solid var(--border); }
+}
+.canvas-frame {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #060910;
+  border: 1px solid rgba(255,255,255,0.12);
+  aspect-ratio: 1060 / 836;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.canvas-frame.rear-frame {
+  aspect-ratio: 1402 / 1122;
+}
+.canvas-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.stage-overlay-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(9,13,22,0.82);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.18);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fb923c;
+  font-family: ui-monospace, monospace;
+}
+.stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stage-info-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+.stage-info-desc {
+  font-size: 12px;
+  color: var(--muted);
+}
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-primary {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-soft {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.btn-soft:hover { background: rgba(255,255,255,0.15); }
+
+/* Selector Column (Right) */
+.selector-col {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--panel);
+}
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: #fff;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.06);
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.chip.on {
+  background: rgba(249,115,22,0.18);
+  color: #fb923c;
+  border-color: rgba(249,115,22,0.5);
+}
+
+.tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: 390px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+@media (max-width: 520px) {
+  .tiles-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.tiles-grid.rear-grid {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  max-height: 460px;
+  padding-right: 6px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--panel-2);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 6px;
+  gap: 5px;
+  transition: border-color 0.15s, transform 0.12s, background 0.15s;
+}
+.tile:hover {
+  border-color: rgba(249,115,22,0.6);
+  transform: translateY(-1px);
+}
+.tile.on {
+  border-color: var(--accent);
+  background: rgba(249,115,22,0.14);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tile img {
+  width: 100%;
+  aspect-ratio: 16 / 6;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #05070c;
+  display: block;
+}
+.tile.rear-tile {
+  padding: 10px 12px;
+  gap: 8px;
+  background: linear-gradient(180deg, #131c2e 0%, #0d1320 100%);
+  border-radius: 12px;
+}
+.tile.rear-tile.on {
+  background: linear-gradient(180deg, rgba(249,115,22,0.18) 0%, rgba(17,24,39,0.95) 100%);
+}
+.rear-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rear-tile-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  color: #94a3b8;
+}
+.tile.rear-tile.on .rear-tile-badge {
+  background: rgba(249,115,22,0.28);
+  color: #fdba74;
+}
+.rear-strip-stage {
+  width: 100%;
+  background: #04060b;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tile.rear-tile img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 1;
+  object-fit: contain;
+  border-radius: 5px;
+  background: transparent;
+}
+.tile-code {
+  font-size: 11px;
+  font-weight: 800;
+  font-family: ui-monospace, monospace;
+  color: #fff;
+}
+.tile.on .tile-code { color: #fb923c; }
+.tile-desc {
+  font-size: 10.5px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+/* Sticky Summary Bar */
+.summary-bar {
+  background: linear-gradient(90deg, #111827, #1e293b);
+  border: 1px solid rgba(249,115,22,0.4);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.summary-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.s-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+#toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid rgba(249,115,22,0.5);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s;
+  z-index: 99;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- BƯỚC 1: BẢNG MÀU TÙY CHỈNH MÀU SẮC XE (ĐỒNG BỘ TỪ ĐẦU CHO CẢ ĐẦU & ĐUÔI XE) -->
+  <section class="color-bar" aria-label="Bảng màu tùy chỉnh màu sắc xe VF 3">
+    <div class="color-bar-top">
+      <div class="color-title-wrap">
+        <span class="step-badge">Bước 1</span>
+        <span class="color-title">Chọn màu sơn xe VF 3 (đồng bộ cả đầu &amp; đuôi xe)</span>
+      </div>
+      <div class="color-active-pill">
+        <span class="color-dot" id="activeColorDot" style="background:#FFB500"></span>
+        <span id="activeColorName">Vàng nguyên bản</span>
+        <span id="activeColorHex" style="color:#94a3b8;font-family:ui-monospace,monospace">#FFB500</span>
+      </div>
+    </div>
+
+    <div class="swatches" id="swatchRow">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Bảng màu tùy chỉnh mở rộng (HSV + HEX + RGB + Native Color Picker) -->
+    <div class="custom-picker-panel" id="customPickerPanel">
+      <div id="svBox" tabindex="0" aria-label="Chọn độ bão hòa và độ sáng">
+        <div id="svKnob"></div>
+      </div>
+      <div class="picker-controls">
+        <div class="hue-row">
+          <input type="color" id="nativeColor" value="#FFB500" aria-label="Bảng chọn màu hệ thống">
+          <input type="range" id="hueSlider" min="0" max="360" step="0.5" value="42.59" aria-label="Thanh chọn sắc độ màu">
+        </div>
+        <div class="hex-rgb-row">
+          <label class="code-field">HEX
+            <input type="text" id="hexInput" maxlength="7" value="#FFB500">
+          </label>
+          <label class="code-field">R
+            <input type="number" id="rgbR" min="0" max="255" value="255">
+          </label>
+          <label class="code-field">G
+            <input type="number" id="rgbG" min="0" max="255" value="181">
+          </label>
+          <label class="code-field">B
+            <input type="number" id="rgbB" min="0" max="255" value="0">
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BƯỚC 2: CHỌN MẶT CA-LĂNG -> GHÉP TRỰC TIẾP VÀO ĐẦU XE -->
+  <section class="studio-card" aria-label="Ghép mặt ca-lăng VinFast VF 3">
+    <div class="studio-card-head">
+      <h2>
+        <span class="step-badge">Bước 2</span>
+        <span>Mặt Ca-lăng VF 3 — Nhấn chọn mẫu để ghép trực tiếp vào xe</span>
+      </h2>
+      <span id="grilleCountBadge" style="font-size:12px;color:#94a3b8;font-weight:600">30 mẫu</span>
+    </div>
+
+    <div class="studio-grid">
+      <div class="stage-col">
+        <div class="canvas-frame">
+          <canvas id="frontCanvas" width="1060" height="836" aria-label="Đầu xe VF 3 ghép mặt ca-lăng"></canvas>
+          <div class="stage-overlay-pill" id="frontBadge">TN-11</div>
+        </div>
+        <div class="stage-meta">
+          <div>
+            <div class="stage-info-title" id="frontModelTitle">Ca-lăng TN-11</div>
+            <div class="stage-info-desc" id="frontModelDesc">Dải cam ôm chữ V, đèn trắng đôi</div>
+          </div>
+          <div class="stage-actions">
+            <button type="button" class="btn-soft" id="saveFrontBtn">Lưu ảnh đầu xe</button>
+            <button type="button" class="btn-primary" id="addGrilleQuoteBtn">+ Báo giá mẫu này</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="selector-col">
+        <div class="filter-bar">
+          <input type="search" id="grilleSearch" class="search-input" placeholder="Tìm nhanh mã ca-lăng (VD: TN-05, VINFAST, đèn tròn)...">
+          <div class="chips" id="groupChips"></div>
+        </div>
+        <div class="tiles-grid" id="grilleTiles"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BƯỚC 3: CHỌN MẪU ĐÈN HẬU -> XE BÊN CẠNH THAY ĐỔI THEO NGAY -->
+  <section class="studio-card" aria-label="Ghép đèn hậu LED VinFast VF 3">
+    <div class="studio-card-head">
+      <h2>
+        <span class="step-badge">Bước 3</span>
+        <span>Đèn Hậu LED VF 3 — Nhấn chọn mẫu để đổi ngay trên xe bên cạnh</span>
+      </h2>
+      <span style="font-size:12px;color:#94a3b8;font-weight:600">20 mẫu</span>
+    </div>
+
+    <div class="studio-grid">
+      <div class="stage-col">
+        <div class="canvas-frame rear-frame">
+          <canvas id="rearCanvas" width="1402" height="1122" aria-label="Đuôi xe VF 3 ghép đèn hậu"></canvas>
+          <div class="stage-overlay-pill" id="rearBadge">Mẫu 1</div>
+        </div>
+        <div class="stage-meta">
+          <div>
+            <div class="stage-info-title" id="rearModelTitle">Đèn hậu VF 3 — Mẫu 1</div>
+            <div class="stage-info-desc" id="rearModelDesc">Đồng bộ màu xe đang chọn</div>
+          </div>
+          <div class="stage-actions">
+            <button type="button" class="btn-soft" id="saveRearBtn">Lưu ảnh đuôi xe</button>
+            <button type="button" class="btn-primary" id="addRearQuoteBtn">+ Báo giá mẫu này</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="selector-col">
+        <div class="tiles-grid rear-grid" id="rearTiles"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THANH TỔNG HỢP CẤU HÌNH GỬI VÀO GIỎ BÁO GIÁ ANCAR -->
+  <div class="summary-bar">
+    <div class="summary-tags">
+      <span class="s-pill"><span class="color-dot" id="sumDot" style="background:#FFB500"></span><span id="sumColor">Vàng nguyên bản</span></span>
+      <span class="s-pill">Ca-lăng: <strong style="color:#fb923c" id="sumGrille">TN-11</strong></span>
+      <span class="s-pill">Đèn hậu: <strong style="color:#38bdf8" id="sumRear">Mẫu 1</strong></span>
+    </div>
+    <button type="button" class="btn-primary" id="addComboToAncarBtn">+ Thêm Combo VF 3 này vào Giỏ báo giá ANCAR</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const groups = [
+  ["Đèn tròn đa sắc", [2, 3, 15, 25, 26, 21]],
+  ["Đèn tròn cổ điển", [10, 13, 16, 22, 24, 29]],
+  ["Chữ VINFAST & dáng chữ V", [5, 14, 17, 11, 19, 28]],
+  ["Đường nét góc cạnh", [1, 6, 7, 8, 9, 27]],
+  ["Thanh ngang & khối vuông", [4, 12, 18, 20, 23, 30]]
+];
+
+const desc = [
+  "",
+  "Đèn tròn viền cam, khe dọc ở giữa",
+  "Viền hồng tím, biểu tượng chữ B xanh",
+  "Đèn tròn xanh lá, lưới đen nan dọc",
+  "Cụm bốn bóng mỗi bên, chữ TNC",
+  "Chữ VINFAST bạc, viền đèn tím",
+  "Viền đèn góc cạnh, dải cam đứt đoạn",
+  "Viền nhiều màu, ba điểm sáng màu cam",
+  "Nan đen xòe quạt, đèn mí cam",
+  "Viền đỏ vát chéo, nan đen bản lớn",
+  "Vòng sáng trắng, lưới ngang màu đen",
+  "Dải cam ôm chữ V, đèn trắng đôi",
+  "Viền cam chữ U, ba đèn giữa",
+  "Viền xanh dương, lưới nan dọc đen",
+  "Nan ngang trắng, chữ VINFAST",
+  "Vòng xanh ngọc, nan dọc màu bạc",
+  "Đèn tròn, vân chéo và ba vạch cam",
+  "Chữ VINFAST đỏ xanh, viền tròn",
+  "Hai thanh ngang, đèn viền trắng xanh",
+  "Họa tiết chữ V nhiều màu",
+  "Mặt liền màu vàng, đèn viền đen",
+  "Nan chữ V đối xứng, đèn đa sắc",
+  "Biểu tượng ngựa, vòng sáng trắng ấm",
+  "Mặt trắng góc cạnh, đèn đa sắc",
+  "Lưới đen mắt nhỏ, đèn tròn chia đôi",
+  "Vòng sáng xanh lá và xanh dương",
+  "Chữ B vàng, vòng sáng hồng tím",
+  "Ngôi sao ở giữa, viền đèn đỏ",
+  "Dải trắng gấp góc, mí đèn sọc chéo",
+  "Mặt trắng, đèn tròn họa tiết chữ X",
+  "Hai hàng đèn trắng, viền chữ U"
+];
+
+const pic = ["","assets/vf3/grille-01.webp","assets/vf3/grille-02.webp","assets/vf3/grille-03.webp","assets/vf3/grille-04.webp","assets/vf3/grille-05.webp","assets/vf3/grille-06.webp","assets/vf3/grille-07.webp","assets/vf3/grille-08.webp","assets/vf3/grille-09.webp","assets/vf3/grille-10.webp","assets/vf3/grille-11.webp","assets/vf3/grille-12.webp","assets/vf3/grille-13.webp","assets/vf3/grille-14.webp","assets/vf3/grille-15.webp","assets/vf3/grille-16.webp","assets/vf3/grille-17.webp","assets/vf3/grille-18.webp","assets/vf3/grille-19.webp","assets/vf3/grille-20.webp","assets/vf3/grille-21.webp","assets/vf3/grille-22.webp","assets/vf3/grille-23.webp","assets/vf3/grille-24.webp","assets/vf3/grille-25.webp","assets/vf3/grille-26.webp","assets/vf3/grille-27.webp","assets/vf3/grille-28.webp","assets/vf3/grille-29.webp","assets/vf3/grille-30.webp"];
+const hero = "assets/vf3/hero-front.webp";
+const rearURLs = ["assets/vf3/rear-base.webp","assets/vf3/rear-01.webp","assets/vf3/rear-02.webp","assets/vf3/rear-03.webp","assets/vf3/rear-04.webp","assets/vf3/rear-05.webp","assets/vf3/rear-06.webp","assets/vf3/rear-07.webp","assets/vf3/rear-08.webp","assets/vf3/rear-09.webp","assets/vf3/rear-10.webp","assets/vf3/rear-11.webp","assets/vf3/rear-12.webp","assets/vf3/rear-13.webp","assets/vf3/rear-14.webp","assets/vf3/rear-15.webp","assets/vf3/rear-16.webp","assets/vf3/rear-17.webp","assets/vf3/rear-18.webp","assets/vf3/rear-19.webp","assets/vf3/rear-20.webp"];
+
+const paints = [
+  ["Vàng nguyên bản", "#FFB500"],
+  ["Trắng ngọc", "#FAFAF5"],
+  ["Bạc", "#BBC4CE"],
+  ["Đen", "#17191D"],
+  ["Đỏ", "#E62131"],
+  ["Cam", "#FF6023"],
+  ["Xanh dương", "#247EEA"],
+  ["Xanh ngọc", "#48D9C1"],
+  ["Hồng", "#F6A3C5"]
+];
+
+const tabs = ["Màu xe", "Chọn mẫu calang", "Chọn mẫu đèn hậu", "Báo giá"];
+const boxes = [
+  null,
+  [21,24,314,73],[28,54,314,94],[19,40,323,90],[29,44,310,96],[20,45,312,92],
+  [23,44,316,90],[14,38,322,89],[28,31,319,89],[17,38,321,84],[17,35,324,84],
+  [5,25,329,81],[16,33,325,87],[14,40,326,89],[20,34,326,85],[24,44,319,90],
+  [19,33,325,90],[16,30,324,78],[24,32,320,78],[11,31,320,80],[33,31,305,85],
+  [25,53,316,100],[22,38,322,84],[26,24,318,64],[13,32,324,90],[19,38,319,85],
+  [24,52,316,99],[19,38,321,85],[30,33,318,85],[56,25,281,88],[59,33,287,68]
+];
+const cuts = [
+  null,
+  [20,84,518,161],[24,128,520,206],[35,116,510,190],[24,106,519,181],[49,112,501,201],
+  [48,106,498,173],[41,104,503,174],[45,84,502,149],[36,118,510,196],[33,115,512,189],
+  [31,115,517,189],[31,99,513,165],[29,118,516,193],[37,118,507,199],[35,136,510,222],
+  [30,100,514,166],[37,119,510,194],[19,78,528,156],[25,117,520,187],[22,96,522,160]
+];
+
+const $ = s => document.querySelector(s);
+const rearCode = n => "Mẫu " + n;
+const code = i => i > 30 ? "Đèn hậu " + rearCode(i - 30) : "TN-" + String(i).padStart(2, "0");
+const groupOf = i => groups.findIndex(g => g[1].includes(i));
+const hexOf = a => "#" + a.map(x => Math.round(x).toString(16).padStart(2, "0")).join("").toUpperCase();
+const rgbOf = h => h.slice(1).match(/../g).map(x => parseInt(x, 16));
+const paintLabel = h => (paints.find(p => p[1] === h) || [])[0] || "Màu tùy chỉnh";
+const normText = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+
+let step = 0;
+let g = 2;
+let id = 11; // Factory grille on hero photo
+let rearId = 1;
+let tailSeen = false;
+let filter = -1;
+let searchQuery = "";
+let cart = new Map();
+let busy = false;
+let pending = null;
+let touch = null;
+let lastWheel = 0;
+let wheelDir = 0;
+let wheelStarted = 0;
+let wheelStrength = 0;
+let wheelTimer = null;
+let toastTimer = null;
+
+// Paint state
+let color = paints[0][1];
+let hue = 42.59;
+let sat = 1;
+let val = 1;
+let refreshRaf = 0;
+
+// Offscreen image caches
+const base = new Image();
+base.src = hero;
+const sources = [null];
+for (let i = 1; i <= 30; i++) {
+  const im = new Image();
+  im.src = pic[i];
+  sources.push(im);
+}
+const rearImages = rearURLs.map(src => {
+  const im = new Image();
+  im.src = src;
+  return im;
+});
+const grilleCache = new Map();
+let rearStrip5;
+const rearPreviews = [null];
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+// Front grille perspective warp
+const frame = new Path2D("M 79 838 Q 80 832 92 832 Q 349 834 643 830 Q 658 829 659 843 L 658 882 Q 658 899 630 921 Q 618 936 588 936 Q 345 939 125 931 Q 88 931 79 896 Z");
+function grille(i) {
+  if (grilleCache.has(i)) return grilleCache.get(i);
+  const img = sources[i];
+  const out = document.createElement("canvas");
+  out.width = 610;
+  out.height = 132;
+  const ctx = out.getContext("2d");
+  ctx.translate(-64, -818);
+  ctx.save();
+  ctx.clip(frame);
+  ctx.fillStyle = "#0c0b0a";
+  ctx.fillRect(65, 820, 610, 132);
+  const [x, y, r, b] = boxes[i];
+  const sx = img.naturalWidth / 340;
+  const sy = img.naturalHeight / 120;
+  ctx.imageSmoothingQuality = "high";
+  for (let k = 0; k < 583; k++) {
+    const u = k / 583;
+    const t = u + 0.078 * u * (1 - u);
+    const l = x + t * (r - x);
+    const top = 831.3 + 2.4 * Math.sin(u * 3.14) - 2.1 * u;
+    const bot = 930 + 7 * u + 3 * Math.sin(u * 3.14);
+    ctx.drawImage(img, l * sx, y * sy, Math.max(1.2, (r - x) * sx * 1.1 / 583), (b - y) * sy, 77 + k, top, 1.18, bot - top + 1);
+  }
+  const light = ctx.createLinearGradient(0, 828, 0, 938);
+  for (const [p, v] of [[0, 0.56], [0.13, 0.06], [0.53, 0], [0.82, 0.05], [1, 0.53]]) {
+    light.addColorStop(p, "rgba(15,8,1," + v + ")");
+  }
+  ctx.fillStyle = light;
+  ctx.fillRect(64, 818, 610, 132);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(0,0,0,.73)";
+  ctx.stroke(frame);
+  ctx.restore();
+  grilleCache.set(i, out);
+  return out;
+}
+
+// Body paint masking (front)
+const panel = document.createElement("canvas");
+panel.width = 1060;
+panel.height = 836;
+const pc = panel.getContext("2d", { willReadFrequently: true });
+let paintData, original, indices, weight, warm, shade, shine, lastPaint;
+
+function setupPaint() {
+  pc.drawImage(base, 0, -415);
+  original = pc.getImageData(0, 0, 1060, 836);
+  paintData = pc.getImageData(0, 0, 1060, 836);
+  const mask = document.createElement("canvas");
+  mask.width = 1060;
+  mask.height = 836;
+  const m = mask.getContext("2d");
+  const shape = new Path2D("M69 480 Q67 424 74 414 Q85 399 131 376 L192 374 Q221 363 245 360 Q357 349 565 350 Q666 347 704 357 L785 362 L793 376 L829 375 L833 363 L939 364 Q945 363 939 333 L935 293 Q944 292 947 302 L964 360 Q966 369 988 387 Q993 392 994 444 L993 450 Q968 438 954 456 C942 471 929 562 916 611 L818 637 Q817 513 804 488 Q792 450 769 450 Q723 449 707 463 Q697 474 679 504 C645 565 636 589 563 588 L130 581 Q67 582 60 561 Q52 542 69 480 Z M71 480 Q68 435 75 420 Q79 412 108 413 L622 409 Q666 405 667 427 L666 467 Q665 483 645 502 Q624 530 588 530 Q345 534 123 526 Q87 527 71 480 Z M913 414 L915 411 L938 410 L941 422 L937 426 L913 428 Z");
+  m.fill(shape, "evenodd");
+  const alpha = m.getImageData(0, 0, 1060, 836).data;
+  const src = original.data;
+  const _idx = [], _w = [], _sh = [], _sn = [], _wm = [];
+  for (let p = 0; p < alpha.length; p += 4) {
+    if (!alpha[p + 3]) continue;
+    const r = src[p], gr = src[p + 1], b = src[p + 2];
+    const a = (alpha[p + 3] / 255) * Math.min(1, Math.max(0, (r - b) / 30));
+    if (!a) continue;
+    const lgt = Math.max(0, (gr - 183) / 72);
+    const spec = Math.min(1, Math.max(0, (b - 13) / 218) * 0.88 + lgt * lgt * 0.27);
+    _idx.push(p);
+    _w.push(a);
+    _sh.push(Math.min(1.12, (0.46 * r + 0.54 * gr) / 216) * (1 - spec));
+    _sn.push(255 * spec);
+    _wm.push(Math.max(0, gr - 183) * 0.25);
+  }
+  indices = Int32Array.from(_idx);
+  weight = Float32Array.from(_w);
+  shade = Float32Array.from(_sh);
+  shine = Float32Array.from(_sn);
+  warm = Float32Array.from(_wm);
+}
+
+function body() {
+  if (!original) setupPaint();
+  if (lastPaint === color) return panel;
+  lastPaint = color;
+  if (color === paints[0][1]) {
+    pc.putImageData(original, 0, 0);
+    return panel;
+  }
+  const [r, gr, b] = rgbOf(color);
+  const dst = paintData.data;
+  const src = original.data;
+  for (let k = 0; k < indices.length; k++) {
+    const p = indices[k], a = weight[k], s = shade[k], f = shine[k], w = warm[k];
+    dst[p] = src[p] * (1 - a) + (r * s + f + w) * a;
+    dst[p + 1] = src[p + 1] * (1 - a) + (gr * s + f * 0.99 + w * 0.55) * a;
+    dst[p + 2] = src[p + 2] * (1 - a) + (b * s + f * 0.95) * a;
+  }
+  pc.putImageData(paintData, 0, 0);
+  return panel;
+}
+
+function paint(cv, i) {
+  const ctx = cv.getContext("2d");
+  ctx.drawImage(body(), 0, 0);
+  if (i !== 11) ctx.drawImage(grille(i), 64, 403);
+  cv.dataset.drawn = i;
+}
+
+// Rear taillight prep & composite
+function sourceRect(n) {
+  const [x, y, r, b] = cuts[n];
+  return [x, y, r - x, b - y];
+}
+
+function prepareLights() {
+  for (let i = 1; i <= 20; i++) {
+    const c = document.createElement("canvas");
+    c.width = 600;
+    c.height = 100;
+    const ctx = c.getContext("2d");
+    const [x, y, r, b] = cuts[i];
+    ctx.fillStyle = "#050508";
+    ctx.fillRect(0, 0, 600, 100);
+    ctx.imageSmoothingQuality = "high";
+    if (i === 5) {
+      ctx.drawImage(rearImages[i], x, y, 55, b - y, 0, 0, 72, 100);
+      ctx.drawImage(rearImages[i], 104, y, 342, 68, 72, 0, 456, 100);
+      ctx.drawImage(rearImages[i], 446, y, 55, b - y, 528, 0, 72, 100);
+      rearStrip5 = c;
+    } else {
+      ctx.drawImage(rearImages[i], x, y, r - x, b - y, 0, 0, 600, 100);
+    }
+    rearPreviews.push(c.toDataURL());
+  }
+}
+
+let backPaint = "";
+const backCanvas = document.createElement("canvas");
+function drawRear(cv, n) {
+  const w = 1402, h = 1122;
+  if (color !== backPaint) {
+    backCanvas.width = w;
+    backCanvas.height = h;
+    const c = backCanvas.getContext("2d");
+    c.drawImage(rearImages[0], 0, 0, w, h);
+    if (color !== paints[0][1]) {
+      const shape = new Path2D("M395 341 L400 341 L391 404 Q389 416 414 416 L998 416 Q1019 415 1015 401 L1008 341 L1013 341 L1033 425 Q1035 433 1075 470 Q1083 478 1081 545 L1068 589 Q1060 645 1044 658 Q1028 680 700 678 Q377 680 359 657 Q345 645 338 587 L325 544 L327 479 Q328 470 371 430 L380 401 Z");
+      const data = c.getImageData(0, 0, w, h);
+      const p = data.data;
+      const [R, G, B] = rgbOf(color);
+      for (let y = 340; y < 680; y++) {
+        for (let x = 324; x < 1083; x++) {
+          const k = 4 * (y * w + x);
+          const r = p[k], gr = p[k + 1], b = p[k + 2];
+          if (r - b < 8 || !c.isPointInPath(shape, x, y)) continue;
+          const sh = Math.min(1, Math.max(0, (b - 9) / 240) * 0.86 + Math.pow(Math.max(0, (gr - 185) / 70), 2) * 0.23);
+          const s = Math.min(1.13, (r * 0.46 + gr * 0.54) / 216) * (1 - sh);
+          p[k] = R * s + 255 * sh;
+          p[k + 1] = G * s + 253 * sh;
+          p[k + 2] = B * s + 247 * sh;
+        }
+      }
+      c.putImageData(data, 0, 0);
+    }
+    backPaint = color;
+  }
+  const ctx = cv.getContext("2d");
+  ctx.save();
+  ctx.scale(cv.width / w, cv.height / h);
+  ctx.drawImage(backCanvas, 0, 0);
+  const path = new Path2D("M351 481 L1054 481 Q1066 481 1066 496 L1066 535 Q1065 552 1037 574 Q1024 586 995 586 Q704 598 404 586 Q379 585 366 574 Q340 553 340 535 L340 495 Q340 481 351 481 Z");
+  ctx.strokeStyle = "#100e0b";
+  ctx.lineWidth = 4;
+  ctx.stroke(path);
+  ctx.clip(path);
+  ctx.drawImage(rearImages[n], ...sourceRect(n), 340, 481, 726, 110);
+  if (n === 5) ctx.drawImage(rearStrip5, 340, 481, 726, 110);
+  ctx.restore();
+  cv.dataset.drawn = n;
+}
+
+// --- Unified Live Studio UI ---
+const frontCanvas = document.getElementById("frontCanvas");
+const rearCanvas = document.getElementById("rearCanvas");
+let pickerOpen = false;
+let redrawRaf = 0;
+
+function syncHSV() {
+  const [r, gr, b] = rgbOf(color).map(x => x / 255);
+  const hi = Math.max(r, gr, b);
+  const d = hi - Math.min(r, gr, b);
+  if (d) {
+    hue = ((hi === r ? (gr - b) / d : hi === gr ? 2 + (b - r) / d : 4 + (r - gr) / d) * 60 + 360) % 360;
+  }
+  sat = hi ? d / hi : 0;
+  val = hi;
+}
+
+function fromHSV() {
+  color = hexOf([5, 3, 1].map(n => {
+    const k = (n + hue / 60) % 6;
+    return val * (1 - sat * Math.max(0, Math.min(k, 4 - k, 1))) * 255;
+  }));
+  syncColorUI();
+  scheduleCarRedraw();
+}
+
+function setCarColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  color = hex.toUpperCase();
+  syncHSV();
+  syncColorUI();
+  scheduleCarRedraw();
+}
+
+function scheduleCarRedraw() {
+  if (redrawRaf) return;
+  redrawRaf = requestAnimationFrame(() => {
+    redrawRaf = 0;
+    paint(frontCanvas, id);
+    drawRear(rearCanvas, rearId);
+  });
+}
+
+function syncColorUI() {
+  const label = paintLabel(color);
+  document.getElementById("activeColorDot").style.background = color;
+  document.getElementById("activeColorName").textContent = label;
+  document.getElementById("activeColorHex").textContent = color;
+  document.getElementById("sumDot").style.background = color;
+  document.getElementById("sumColor").textContent = label + " (" + color + ")";
+  document.getElementById("rearModelDesc").textContent = "Màu xe: " + label + " (" + color + ") · Ca-lăng " + code(id);
+
+  document.querySelectorAll("#swatchRow .sw[data-color]").forEach(b => {
+    b.classList.toggle("active", b.dataset.color === color);
+  });
+
+  const svBox = document.getElementById("svBox");
+  const svKnob = document.getElementById("svKnob");
+  svBox.style.backgroundColor = "hsl(" + hue + " 100% 50%)";
+  svKnob.style.left = (sat * 100) + "%";
+  svKnob.style.top = ((1 - val) * 100) + "%";
+  document.getElementById("hueSlider").value = hue;
+  document.getElementById("nativeColor").value = color;
+
+  const hexInp = document.getElementById("hexInput");
+  if (document.activeElement !== hexInp) hexInp.value = color;
+  const [r, gr, b] = rgbOf(color);
+  if (document.activeElement !== document.getElementById("rgbR")) document.getElementById("rgbR").value = r;
+  if (document.activeElement !== document.getElementById("rgbG")) document.getElementById("rgbG").value = gr;
+  if (document.activeElement !== document.getElementById("rgbB")) document.getElementById("rgbB").value = b;
+}
+
+function renderSwatches() {
+  const row = document.getElementById("swatchRow");
+  row.innerHTML = paints.map(([label, h]) => `
+    <button type="button" class="sw ${h === color ? "active" : ""}" data-color="${h}" style="background:${h}" title="${label}" aria-label="${label}"></button>
+  `).join("") + `
+    <button type="button" class="sw rainbow" id="rainbowPickerBtn" title="Mở bảng màu tùy chỉnh" aria-label="Mở bảng màu tùy chỉnh"></button>
+    <button type="button" class="custom-btn" id="toggleCustomBtn">Tùy chỉnh màu khác</button>
+    <button type="button" class="custom-btn" id="resetColorBtn">Về màu gốc</button>
+  `;
+}
+
+function renderGroupChips() {
+  const wrap = document.getElementById("groupChips");
+  wrap.innerHTML = `
+    <button type="button" class="chip ${filter === -1 ? "on" : ""}" data-filter="-1">Tất cả (30)</button>
+  ` + groups.map(([name, arr], idx) => `
+    <button type="button" class="chip ${filter === idx ? "on" : ""}" data-filter="${idx}">${name} (${arr.length})</button>
+  `).join("");
+}
+
+function getFilteredGrilles() {
+  const baseIds = filter === -1 ? Array.from({ length: 30 }, (_, i) => i + 1) : groups[filter][1];
+  const q = normText(searchQuery.trim());
+  if (!q) return baseIds;
+  return baseIds.filter(i => normText(code(i) + " " + desc[i]).includes(q));
+}
+
+function renderGrilleTiles() {
+  const ids = getFilteredGrilles();
+  document.getElementById("grilleCountBadge").textContent = ids.length + " mẫu";
+  const grid = document.getElementById("grilleTiles");
+  if (!ids.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:#94a3b8;font-size:12px;">Không tìm thấy mẫu ca-lăng phù hợp.</div>`;
+    return;
+  }
+  grid.innerHTML = ids.map(i => `
+    <button type="button" class="tile ${id === i ? "on" : ""}" data-grille="${i}">
+      <img src="${pic[i]}" alt="${code(i)}" loading="lazy" decoding="async">
+      <span class="tile-code">${code(i)}</span>
+      <span class="tile-desc">${desc[i]}</span>
+    </button>
+  `).join("");
+}
+
+function selectGrille(i) {
+  id = i;
+  paint(frontCanvas, id);
+  document.getElementById("frontBadge").textContent = code(id);
+  document.getElementById("frontModelTitle").textContent = "Ca-lăng " + code(id);
+  document.getElementById("frontModelDesc").textContent = desc[id];
+  document.getElementById("sumGrille").textContent = code(id);
+  document.getElementById("rearModelDesc").textContent = "Màu xe: " + paintLabel(color) + " (" + color + ") · Ca-lăng " + code(id);
+  document.querySelectorAll("#grilleTiles .tile").forEach(t => {
+    t.classList.toggle("on", +t.dataset.grille === id);
+  });
+}
+
+function renderRearTiles() {
+  const grid = document.getElementById("rearTiles");
+  grid.innerHTML = Array.from({ length: 20 }, (_, idx) => {
+    const n = idx + 1;
+    const isOn = rearId === n;
+    return `
+      <button type="button" class="tile rear-tile ${isOn ? "on" : ""}" data-rear="${n}">
+        <div class="rear-tile-head">
+          <span class="tile-code">Đèn hậu VF 3 · Mẫu ${String(n).padStart(2, "0")}</span>
+          <span class="rear-tile-badge">${isOn ? "Đang lắp trên xe" : "Nhấn xem thử"}</span>
+        </div>
+        <div class="rear-strip-stage">
+          <img src="${rearPreviews[n]}" alt="Tổng thể cụm đèn hậu VF 3 Mẫu ${n}">
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function selectRear(n) {
+  rearId = n;
+  drawRear(rearCanvas, rearId);
+  document.getElementById("rearBadge").textContent = "Mẫu " + rearId;
+  document.getElementById("rearModelTitle").textContent = "Đèn hậu VF 3 — Mẫu " + rearId;
+  document.getElementById("sumRear").textContent = "Mẫu " + rearId;
+  document.querySelectorAll("#rearTiles .tile").forEach(t => {
+    const active = +t.dataset.rear === rearId;
+    t.classList.toggle("on", active);
+    const badge = t.querySelector(".rear-tile-badge");
+    if (badge) badge.textContent = active ? "Đang lắp trên xe" : "Nhấn xem thử";
+  });
+}
+
+function sendQuoteToParent(items) {
+  try {
+    window.parent.postMessage({ type: "ANCAR_ADD_VF3_QUOTE", items }, "*");
+  } catch (e) {}
+  toast("Đã gửi " + items.map(x => x.sku).join(" + ") + " vào Giỏ báo giá ANCAR!");
+}
+
+function saveCanvasPng(cv, filename) {
+  const a = document.createElement("a");
+  a.download = filename;
+  a.href = cv.toDataURL("image/png");
+  a.click();
+  toast("Đã tải ảnh: " + filename);
+}
+
+function bindStudioEvents() {
+  // Swatches + Rainbow toggle
+  document.getElementById("swatchRow").addEventListener("click", e => {
+    const sw = e.target.closest(".sw[data-color]");
+    if (sw) {
+      setCarColor(sw.dataset.color);
+      return;
+    }
+    if (e.target.closest("#rainbowPickerBtn") || e.target.closest("#toggleCustomBtn")) {
+      pickerOpen = !pickerOpen;
+      document.getElementById("customPickerPanel").classList.toggle("is-open", pickerOpen);
+      const rb = document.getElementById("rainbowPickerBtn");
+      if (rb) rb.classList.toggle("open", pickerOpen);
+      return;
+    }
+    if (e.target.closest("#resetColorBtn")) {
+      setCarColor(paints[0][1]);
+    }
+  });
+
+  // SV Box drag
+  const svBox = document.getElementById("svBox");
+  const updateSV = e => {
+    const r = svBox.getBoundingClientRect();
+    sat = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    val = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    fromHSV();
+  };
+  svBox.addEventListener("pointerdown", e => { svBox.setPointerCapture(e.pointerId); updateSV(e); });
+  svBox.addEventListener("pointermove", e => { if (svBox.hasPointerCapture(e.pointerId)) updateSV(e); });
+
+  document.getElementById("hueSlider").addEventListener("input", e => {
+    hue = +e.target.value;
+    fromHSV();
+  });
+  document.getElementById("nativeColor").addEventListener("input", e => setCarColor(e.target.value));
+  document.getElementById("hexInput").addEventListener("input", e => {
+    const v = "#" + e.target.value.replace("#", "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) setCarColor(v);
+  });
+  ["rgbR", "rgbG", "rgbB"].forEach((elId, idx) => {
+    document.getElementById(elId).addEventListener("input", e => {
+      if (e.target.value === "") return;
+      const rgb = rgbOf(color);
+      rgb[idx] = Math.min(255, Math.max(0, +e.target.value));
+      setCarColor(hexOf(rgb));
+    });
+  });
+
+  // Grille search & chips & tiles
+  document.getElementById("grilleSearch").addEventListener("input", e => {
+    searchQuery = e.target.value;
+    renderGrilleTiles();
+  });
+  document.getElementById("groupChips").addEventListener("click", e => {
+    const ch = e.target.closest(".chip");
+    if (!ch) return;
+    filter = +ch.dataset.filter;
+    renderGroupChips();
+    renderGrilleTiles();
+  });
+  document.getElementById("grilleTiles").addEventListener("click", e => {
+    const t = e.target.closest(".tile[data-grille]");
+    if (!t) return;
+    selectGrille(+t.dataset.grille);
+  });
+
+  // Rear tiles
+  document.getElementById("rearTiles").addEventListener("click", e => {
+    const t = e.target.closest(".tile[data-rear]");
+    if (!t) return;
+    selectRear(+t.dataset.rear);
+  });
+
+  // Save PNGs
+  document.getElementById("saveFrontBtn").addEventListener("click", () => {
+    saveCanvasPng(frontCanvas, "VF3-Calang-" + code(id) + "-" + color.slice(1) + ".png");
+  });
+  document.getElementById("saveRearBtn").addEventListener("click", () => {
+    saveCanvasPng(rearCanvas, "VF3-DenHau-Mau" + rearId + "-" + color.slice(1) + ".png");
+  });
+
+  // Send quote to ANCAR basket
+  document.getElementById("addGrilleQuoteBtn").addEventListener("click", () => {
+    sendQuoteToParent([{
+      id: "vf3-grille-" + id,
+      sku: "VF3-" + code(id),
+      name: "Ca-lăng VF 3 " + code(id) + " (Xe màu " + paintLabel(color) + " " + color + ")",
+      unit: "Bộ",
+      image: pic[id]
+    }]);
+  });
+  document.getElementById("addRearQuoteBtn").addEventListener("click", () => {
+    sendQuoteToParent([{
+      id: "vf3-rear-" + rearId,
+      sku: "VF3-DH-" + String(rearId).padStart(2, "0"),
+      name: "Đèn hậu LED VF 3 Mẫu " + rearId + " (Xe màu " + paintLabel(color) + " " + color + ")",
+      unit: "Bộ",
+      image: rearPreviews[rearId]
+    }]);
+  });
+  document.getElementById("addComboToAncarBtn").addEventListener("click", () => {
+    sendQuoteToParent([
+      {
+        id: "vf3-grille-" + id,
+        sku: "VF3-" + code(id),
+        name: "Ca-lăng VF 3 " + code(id) + " (Xe màu " + paintLabel(color) + " " + color + ")",
+        unit: "Bộ",
+        image: pic[id]
+      },
+      {
+        id: "vf3-rear-" + rearId,
+        sku: "VF3-DH-" + String(rearId).padStart(2, "0"),
+        name: "Đèn hậu LED VF 3 Mẫu " + rearId + " (Xe màu " + paintLabel(color) + " " + color + ")",
+        unit: "Bộ",
+        image: rearPreviews[rearId]
+      }
+    ]);
+  });
+}
+
+function waitImg(im) {
+  if (!im) return Promise.resolve();
+  if (im.complete && im.naturalWidth > 0) return Promise.resolve();
+  return new Promise(res => {
+    im.addEventListener("load", res, { once: true });
+    im.addEventListener("error", res, { once: true });
+  });
+}
+
+Promise.all([
+  ...rearImages.map(waitImg),
+  waitImg(base),
+  ...sources.slice(1).map(waitImg)
+]).then(() => {
+  prepareLights();
+  renderSwatches();
+  renderGroupChips();
+  renderGrilleTiles();
+  renderRearTiles();
+  bindStudioEvents();
+  syncColorUI();
+  selectGrille(id);
+  selectRear(rearId);
+});
+</script>
+</body>
+</html>
