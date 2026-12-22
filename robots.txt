@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /*?admin=*
 
-Sitemap: https://ancar.vn/sitemap.xml
+Sitemap: https://nguyenxuancanh251098-hub.github.io/ancar/sitemap.xml
